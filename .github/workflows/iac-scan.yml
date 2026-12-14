@@ -9,6 +9,9 @@ on:
     paths:
       - "iac/**"
 
+permissions:
+  contents: read
+
 jobs:
   checkov:
     runs-on: ubuntu-latest
