@@ -2,7 +2,7 @@
 
 **An advanced DevSecOps reference platform that embeds security at every layer — from developer workstations to production infrastructure.**
 
-[![CI - Shift-Left Security](https://img.shields.io/github/actions/workflow/status/SimardeepSingh-zsh/ShiftLeft-IAC-DevSecOps/devsecops.yml?label=Shift-Left%20CI&logo=github-actions&logoColor=white)](https://github.com/SimardeepSingh-zsh/ShiftLeft-IAC-DevSecOps/actions)
+[![CI - Shift-Left Security](https://img.shields.io/github/actions/workflow/status/SimardeepSingh-zsh/ShiftLeft-IAC-DevSecOps/ci.yml?label=Shift-Left%20CI&logo=github-actions&logoColor=white)](https://github.com/SimardeepSingh-zsh/ShiftLeft-IAC-DevSecOps/actions)
 [![Checkov IaC Scan](https://img.shields.io/badge/IaC%20Scan-Checkov-brightgreen?logo=terraform)](https://www.checkov.io/)
 [![Semgrep SAST](https://img.shields.io/badge/SAST-Semgrep-blue?logo=semgrep)](https://semgrep.dev/)
 [![Gitleaks](https://img.shields.io/badge/Secrets-Gitleaks-red?logo=git)](https://github.com/gitleaks/gitleaks)
@@ -88,7 +88,7 @@ All security tools run as **blocking gates** in the GitHub Actions pipeline. A f
 
 ### Prerequisites
 
-- [Node.js](https://nodejs.org/) ≥ 18
+- [Node.js](https://nodejs.org/) ≥ 20.19 (CI and the container use Node 24)
 - [Terraform](https://www.terraform.io/) ≥ 1.5
 - [Docker](https://www.docker.com/)
 - [kubectl](https://kubernetes.io/docs/tasks/tools/)
@@ -107,6 +107,10 @@ cd ShiftLeft-IAC-DevSecOps
 cd app
 npm install
 ```
+
+### Intentionally vulnerable demo code
+
+`app/src/index.js` contains an `eval()` endpoint so the Semgrep gate has something to catch. It is remote code execution, so the route is only registered when you start the app with `ENABLE_INSECURE_DEMO=true`; the Docker image and Kubernetes manifests never enable it. Likewise, `iac/terraform/main.tf` declares a `public-read` bucket ACL on purpose for Checkov to flag. Do not apply it to a real account.
 
 ### Running Security Scans Locally
 
@@ -133,7 +137,7 @@ checkov -d iac/terraform
 
 **Scan Kubernetes manifests:**
 ```bash
-checkov -d iac/kubernetes
+checkov -d iac/k8s
 ```
 
 ---
