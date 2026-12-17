@@ -14,14 +14,37 @@ spec:
       labels:
         app: devsecops-app
     spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        seccompProfile:
+          type: RuntimeDefault
       containers:
         - name: devsecops-app
+          # Pin a release tag or digest instead of :latest when you deploy.
           image: ghcr.io/your-user/shiftleft-iac-devsecops-2026:latest
+          imagePullPolicy: Always
           ports:
             - containerPort: 3000
           securityContext:
-            runAsNonRoot: true
+            allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 3000
+            initialDelaySeconds: 3
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 3000
+            initialDelaySeconds: 10
+            periodSeconds: 20
           resources:
             limits:
               cpu: "500m"

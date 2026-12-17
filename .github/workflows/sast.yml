@@ -5,16 +5,27 @@ on:
     paths:
       - "app/**"
 
+permissions:
+  contents: read
+
 jobs:
   semgrep:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write # upload SARIF to code scanning
+    # returntocorp/semgrep-action is deprecated; run the official image instead.
+    container:
+      image: semgrep/semgrep
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
       - name: Run Semgrep
-        uses: returntocorp/semgrep-action@v1
+        run: semgrep scan --metrics=off --config security/semgrep/semgrep.yml --error --sarif-output=semgrep.sarif --text app/
+
+      - name: Upload SARIF
+        if: always() && hashFiles('semgrep.sarif') != ''
+        uses: github/codeql-action/upload-sarif@v4
         with:
-          config: security/semgrep/semgrep.yml
-          generateSarif: "true"
-          publishToken: ""
+          sarif_file: semgrep.sarif
